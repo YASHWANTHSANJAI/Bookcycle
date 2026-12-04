@@ -142,7 +142,7 @@ function RequestCard({ r, side }) {
             <button className="btn btn-sm" onClick={() => setDeclining(true)}>
               Decline
             </button>
-            <button className="btn btn-sm btn-primary" onClick={() => act('accept', {}, 'SNIKT!', 'Accepted! Contact the requester to arrange payment and delivery.')}>
+            <button className="btn btn-sm btn-primary" onClick={() => act('accept', {}, 'ACCEPTED', 'Accepted! Contact the requester to arrange payment and delivery.')}>
               Accept
             </button>
           </>
@@ -164,7 +164,7 @@ function RequestCard({ r, side }) {
           </button>
         )}
         {side === 'out' && r.status === 'shipped' && (
-          <button className="btn btn-sm btn-primary" onClick={() => act('complete', {}, 'THWIP!', 'Enjoy your book! Exchange completed.')}>
+          <button className="btn btn-sm btn-primary" onClick={() => act('complete', {}, 'COMPLETE', 'Enjoy your book! Exchange completed.')}>
             ✔ I received the book
           </button>
         )}

@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SEED_BOOKS, SEED_REQUESTS, SEED_USERS, DEMO_PASSWORD } from './seed.js';
-import { DEFAULT_PREFS, applyPrefs } from './themes.js';
+import { flushSync } from 'react-dom';
+import { DEFAULT_PREFS, MOTIONS, applyPrefs, cleanPrefs } from './themes.js';
 
 const DATA_KEY = 'bookcycle.data.v1';
 const SESSION_KEY = 'bookcycle.session.v1';
-const PREFS_KEY = 'bookcycle.prefs.v1';
+const PREFS_KEY = 'bookcycle.prefs.v2';
 
 export const CONDITIONS = [
   { id: 'like-new', label: 'Like New', score: 4, hint: 'No marks, barely used' },
@@ -76,7 +77,8 @@ export function StoreProvider({ children }) {
     return isValidData(d) ? d : null;
   });
   const [sessionId, setSessionId] = useState(() => readJSON(SESSION_KEY, null));
-  const [prefs, setPrefsState] = useState(() => ({ ...DEFAULT_PREFS, ...readJSON(PREFS_KEY, {}) }));
+  const [prefs, setPrefsState] = useState(() => cleanPrefs(readJSON(PREFS_KEY, {})));
+  const prefsRef = useRef(null);
   const dataRef = useRef(data);
   dataRef.current = data;
 
@@ -106,7 +108,7 @@ export function StoreProvider({ children }) {
         const d = readJSON(DATA_KEY, null);
         if (isValidData(d)) setData(d);
       } else if (e.key === SESSION_KEY) setSessionId(readJSON(SESSION_KEY, null));
-      else if (e.key === PREFS_KEY) setPrefsState({ ...DEFAULT_PREFS, ...readJSON(PREFS_KEY, {}) });
+      else if (e.key === PREFS_KEY) setPrefsState(cleanPrefs(readJSON(PREFS_KEY, {})));
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -122,18 +124,37 @@ export function StoreProvider({ children }) {
 
   const user = useMemo(() => data?.users.find((u) => u.id === sessionId) || null, [data, sessionId]);
 
-  const setPrefs = useCallback((patch) => {
-    setPrefsState((p) => {
-      const next = { ...p, ...patch };
+  prefsRef.current = prefs;
+
+  // Change look settings. A colour change "floods" the screen outward from the click point.
+  const setPrefs = useCallback((patch, evt) => {
+    const next = cleanPrefs({ ...prefsRef.current, ...patch });
+    const apply = () => {
+      prefsRef.current = next;
       writeJSON(PREFS_KEY, next);
-      return next;
-    });
+      applyPrefs(next);
+      flushSync(() => setPrefsState(next));
+    };
+    const colour = 'suit' in patch || 'accent' in patch;
+    if (colour && document.startViewTransition && next.motion !== 'off') {
+      const x = evt?.clientX ?? window.innerWidth / 2;
+      const y = evt?.clientY ?? 0;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const vt = document.startViewTransition(apply);
+      vt.ready
+        .then(() => {
+          document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+            { duration: 750 * MOTIONS[next.motion].speed, easing: 'cubic-bezier(.7,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
+          );
+        })
+        .catch(() => {});
+    } else {
+      apply();
+    }
   }, []);
 
-  const resetPrefs = useCallback(() => {
-    writeJSON(PREFS_KEY, DEFAULT_PREFS);
-    setPrefsState({ ...DEFAULT_PREFS });
-  }, []);
+  const resetPrefs = useCallback((evt) => setPrefs({ ...DEFAULT_PREFS }, evt), [setPrefs]);
 
   const startSession = (id) => {
     writeJSON(SESSION_KEY, id);

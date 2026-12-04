@@ -65,7 +65,7 @@ export default function Profile() {
   if (!user) {
     return (
       <div className="page">
-        <Empty title="No hero logged in" action={<Link to="/login" className="btn btn-primary">Log in</Link>} />
+        <Empty title="Not logged in" action={<Link to="/login" className="btn btn-primary">Log in</Link>} />
       </div>
     );
   }
@@ -86,7 +86,7 @@ export default function Profile() {
     });
     if (!res.ok) return setErr(res.error);
     setEdit(false);
-    fx('SUITED UP!');
+    fx('PROFILE SAVED');
     toast('Profile saved.');
   };
 
@@ -123,9 +123,9 @@ export default function Profile() {
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
           </div>
           <div className="frame-pick">
-            {['classic', 'holo', 'noir'].map((f) => (
+            {['glass', 'holo', 'carbon'].map((f) => (
               <button key={f} className={`chip ${prefs.cardFrame === f ? 'on' : ''}`} onClick={() => setPrefs({ cardFrame: f })}>
-                {f === 'classic' ? 'Classic' : f === 'holo' ? 'Holo foil' : 'Noir ink'}
+                {f === 'glass' ? 'Glass' : f === 'holo' ? 'Holo foil' : 'Carbon'}
               </button>
             ))}
           </div>
@@ -144,13 +144,13 @@ export default function Profile() {
               {user.bio ? <p>{user.bio}</p> : <p className="muted">No bio yet — add one so people know who they're trading with.</p>}
               <div className="row gap wrap">
                 <Link to="/settings" className="btn btn-sm">
-                  🎨 Suit Up (themes & fonts)
+                  🎨 Customise look
                 </Link>
                 <button
                   className="btn btn-sm"
                   onClick={() => {
                     store.logout();
-                    toast('Logged out. See you soon, hero!');
+                    toast('Logged out. See you soon!');
                     go('/');
                   }}
                 >
@@ -160,12 +160,12 @@ export default function Profile() {
             </section>
           ) : (
             <form className="panel form-panel form" onSubmit={save} noValidate>
-              <h2 className="section-title">Edit your hero file</h2>
+              <h2 className="section-title">Edit your profile</h2>
               <div className="two">
                 <Field label="Real name" id="p-name">
                   <input id="p-name" className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={50} />
                 </Field>
-                <Field label="Hero alias" hint="Shown big on your card" id="p-alias">
+                <Field label="Display alias" hint="Shown big on your card" id="p-alias">
                   <input id="p-alias" className="input" value={form.alias} onChange={(e) => setForm({ ...form, alias: e.target.value })} maxLength={32} placeholder="e.g. The Circuit Sorcerer" />
                 </Field>
               </div>
@@ -235,7 +235,7 @@ export function UserPage({ id }) {
   if (!u) {
     return (
       <div className="page">
-        <Empty title="Hero not found" action={<Link to="/" className="btn">Back</Link>} />
+        <Empty title="Profile not found" action={<Link to="/" className="btn">Back</Link>} />
       </div>
     );
   }

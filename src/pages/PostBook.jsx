@@ -28,7 +28,7 @@ export default function PostBook({ editId }) {
   if (!user) {
     return (
       <div className="page">
-        <Empty title="Suit up first!" action={<Link to="/login" className="btn btn-primary">Log in / Sign up</Link>}>
+        <Empty title="Log in first" action={<Link to="/login" className="btn btn-primary">Log in / Sign up</Link>}>
           You need an account to post a book.
         </Empty>
       </div>
@@ -97,7 +97,7 @@ export default function PostBook({ editId }) {
     };
     const res = existing ? store.updateBook(existing.id, payload) : store.addBook(payload);
     if (!res.ok) return toast(res.error, 'err');
-    fx(existing ? 'UPDATED!' : 'BOOM!');
+    fx(existing ? 'LISTING UPDATED' : 'BOOK LISTED');
     toast(existing ? 'Listing updated.' : 'Your book is live!');
     go(`/book/${existing ? existing.id : res.id}`);
   };
@@ -107,7 +107,7 @@ export default function PostBook({ editId }) {
   return (
     <div className="page narrow">
       <h1 className="page-title">{existing ? 'Edit listing' : 'Post a book'}</h1>
-      <p className="muted">Be honest about the condition — trust is every hero's superpower.</p>
+      <p className="muted">Be honest about the condition — trust keeps the exchange going.</p>
 
       <form className="form" onSubmit={submit} noValidate>
         <section className="panel form-panel">
@@ -154,7 +154,7 @@ export default function PostBook({ editId }) {
               )}
             </div>
             <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => addPhotos(e.target.files)} />
-            <span className="field-hint">Clear photos of the cover and a few inside pages get requests faster. No photo? We draw a comic cover for you.</span>
+            <span className="field-hint">Clear photos of the cover and a few inside pages get requests faster. No photo? We generate a cover for you.</span>
           </div>
         </section>
 

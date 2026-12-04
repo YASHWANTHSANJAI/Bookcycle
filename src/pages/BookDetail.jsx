@@ -187,7 +187,7 @@ export default function BookDetail({ id }) {
           onClose={() => setAsking(false)}
           onSent={() => {
             setAsking(false);
-            fx('KAPOW!');
+            fx('REQUEST SENT');
             toast('Request sent! The owner will be notified.');
           }}
         />

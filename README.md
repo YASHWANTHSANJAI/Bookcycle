@@ -6,16 +6,16 @@
 
 ## 📸 Screenshots
 
-| Home | Hero profile |
+| Home | Profile card |
 |---|---|
-| ![Home](docs/home.png) | ![Profile](docs/profile.png) |
-| **Requests** | **Night patrol theme** |
-| ![Requests](docs/requests.png) | ![Dark](docs/dark.png) |
+| ![Home](docs/home-nano.png) | ![Profile](docs/profile-nano.png) |
+| **Requests** | **Customise panel** |
+| ![Requests](docs/requests-nano.png) | ![Customise](docs/customise-nano.png) |
 
 ## ✨ Features
 
 **Books**
-- Post books with up to 3 photos (we draw a comic cover automatically if there's no photo)
+- Post books with up to 3 photos (a nano-gradient cover is generated automatically if there's no photo)
 - Honest condition system: 4 grades plus flags for highlighting, writing, missing pages and cover damage, and a required written description
 - Three listing types: **Sell** (owner sets the price), **Donate** (free), **Exchange** (swap for a book you want)
 - Delivery options: 📦 parcel and/or 🤝 pickup
@@ -33,16 +33,22 @@
 - Address and phone validation; you can't request your own book or send duplicate requests
 
 **Hero profile**
-- Comic-style hero card with profile photo, hero alias, catchphrase, rank (Rookie → Library Legend) and stats
-- 3 card frames: Classic Panel, Holo Foil, Noir Ink
+- Profile card with photo, display alias, tagline, rank (Rookie → Library Legend) and stats
+- 3 card frames: Glass, Holo foil, Carbon
 
-**🎨 Suit Up (customization)**
-- 8 hero colour universes: Arc Reactor, Web Slinger, Super Soldier, Thunder God, Vibranium, Gamma Rage, Mystic Arts, Cosmic Spark
-- Daylight paper / Night patrol (dark mode)
-- 6 headline fonts (Bangers, Luckiest Guy, Bebas Neue, Anton, Permanent Marker, Black Ops One) and 5 body fonts
-- Text size, halftone dot strength, ink outline thickness, tilted panels
-- Sound-effect bursts (KAPOW!, THWIP!, SNIKT!) on actions, and an animation toggle
-- Fully responsive with a mobile bottom nav
+**🎨 Nanotech theme and Customise panel**
+
+BookCycle uses the same fluid "nanotech" look as the portfolio and SeniorConnect: liquid-glass panels with a moving metal border, assembling page transitions, a pointer-reactive background and a circular colour wave when you change suit. Open the sliders button in the top bar to customise:
+- 7 suits: Mark 85, Nano Arc, Bleeding Edge, Rescue, Vibranium, Stealth and the light Liquid Silver
+- 8 accent colours plus a custom colour picker
+- 3 shapes (Fluid, Balanced, Sharp) and 3 motion levels (Full, Calm, Off)
+- 4 backgrounds (Nanoparticles, Liquid aurora, Blueprint grid, Plain) with an intensity slider
+- Glass opacity slider
+- 6 headline fonts and 4 body fonts, plus a text-size slider (90 to 125%)
+- Comfortable or compact density
+- 3 book-card layouts (Grid, List, Large tiles) and 3 profile-card frames
+- Switches for 3D card tilt, cursor glow and action pulses
+- Everything saves on the device. Fully responsive with a floating mobile bottom nav
 
 ## 🚀 Run it locally
 
@@ -72,7 +78,7 @@ Other demo users: `priya@`, `arjun@`, `meena@bookcycle.app` (same password).
 
 ## ⚖️ Note
 
-The comic styling is fan-inspired. BookCycle is not affiliated with any comic publisher, and it uses no official characters or logos.
+The suit names are inspired by the nanotech look used across my projects. BookCycle is not affiliated with any film or comic studio, and it uses no official characters or logos.
 
 ## 👤 Author
 

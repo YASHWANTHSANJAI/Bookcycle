@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore, CONDITIONS, MODES, conditionOf } from '../store.jsx';
+import { IconSearch } from '../components/Icons.jsx';
 import { Cover, ModeBadge, CondBadge, Link, Empty, Avatar } from '../ui.jsx';
 
 const EMPTY_FILTERS = { q: '', type: 'all', institution: '', conds: [], modes: [], maxPrice: 2000, city: '', sort: 'new', hideMine: false, showGone: false };
@@ -45,9 +46,9 @@ export default function Browse() {
     <div className="page">
       <section className="hero-banner panel tilt-l">
         <div className="hero-copy">
-          <p className="kicker">Issue #1 · The Great Book Rescue</p>
+          <p className="kicker">STUDENT BOOK EXCHANGE</p>
           <h1>
-            Pass the <span className="pop">power</span> of knowledge on!
+            Pass the <span className="pop">power</span> of knowledge on
           </h1>
           <p>
             Donate, swap or sell your used textbooks to students who need them. You set the price — they send a request — you
@@ -63,16 +64,19 @@ export default function Browse() {
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <div className="burst-big">
-            <span>FREE</span>
-            <small>BOOKS!</small>
+          <div className="orb-big">
+            <i /><i /><i />
+            <div>
+              <span>{freeCount}</span>
+              <small>FREE BOOKS</small>
+            </div>
           </div>
         </div>
       </section>
 
       <div className="search-row">
         <div className="search panel">
-          <span aria-hidden="true">🔍</span>
+          <IconSearch size={18} />
           <input
             aria-label="Search books"
             placeholder="Search title, author, subject, class…"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../store.jsx';
 import { DEMO_PASSWORD } from '../seed.js';
 import { Field, go, useUi } from '../ui.jsx';
+import Logo from '../components/Logo.jsx';
 
 export default function Auth() {
   const store = useStore();
@@ -19,7 +20,7 @@ export default function Auth() {
     const res = mode === 'login' ? await store.login(form.email, form.password) : await store.register(form);
     setBusy(false);
     if (!res.ok) return setErr(res.error);
-    fx(mode === 'login' ? 'WELCOME BACK!' : 'ASSEMBLED!');
+    fx(mode === 'login' ? 'WELCOME BACK' : 'ACCOUNT READY');
     toast(mode === 'login' ? 'Logged in.' : 'Account created — welcome to BookCycle!');
     go(mode === 'login' ? '/' : '/profile');
   };
@@ -29,8 +30,8 @@ export default function Auth() {
     const res = await store.login('demo@bookcycle.app', DEMO_PASSWORD);
     setBusy(false);
     if (!res.ok) return setErr(res.error);
-    fx('WELCOME!');
-    toast('Logged in as Demo Hero.');
+    fx('WELCOME');
+    toast('Logged in as the demo account.');
     go('/');
   };
 
@@ -38,8 +39,8 @@ export default function Auth() {
     <div className="page auth-page">
       <div className="auth panel tilt-r">
         <div className="auth-head">
-          <span className="burst-mini">{mode === 'login' ? 'HI!' : 'NEW!'}</span>
-          <h1>{mode === 'login' ? 'Welcome back, hero' : 'Join the league'}</h1>
+          <span className="auth-logo"><Logo size={46} /></span>
+          <h1>{mode === 'login' ? 'Welcome back' : 'Join BookCycle'}</h1>
         </div>
         <div className="tabs">
           <button className={`tab ${mode === 'login' ? 'on' : ''}`} onClick={() => { setMode('login'); setErr(''); }}>

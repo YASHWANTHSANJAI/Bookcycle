@@ -30,7 +30,7 @@ export function Link({ to, className, children, ...rest }) {
   );
 }
 
-/* ---------- Toasts + comic FX bursts ---------- */
+/* ---------- Toasts + confirmation pulses + pointer effects ---------- */
 const UiCtx = createContext(null);
 export const useUi = () => useContext(UiCtx);
 
@@ -48,15 +48,57 @@ export function UiProvider({ children }) {
 
   const fx = useCallback(
     (word) => {
-      if (!prefs.fx) return;
+      if (!prefs.pulse) return;
       clearTimeout(timer.current);
       setBurst({ word, key: Date.now() });
       timer.current = setTimeout(() => setBurst(null), 1100);
     },
-    [prefs.fx],
+    [prefs.pulse],
   );
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Global micro-interactions: button ripples, a spotlight that follows the pointer on panels,
+  // and a gentle 3D tilt on book cards.
+  useEffect(() => {
+    const root = document.documentElement;
+    const ripple = (e) => {
+      const el = e.target.closest?.('.btn, .tab, .nav-link, .chip, .seg button, .bn-link, .cond-opt');
+      if (!el || root.dataset.motion === 'off') return;
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 2.2;
+      const span = document.createElement('span');
+      span.className = 'ripple';
+      span.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size / 2}px;top:${e.clientY - rect.top - size / 2}px`;
+      el.appendChild(span);
+      span.addEventListener('animationend', () => span.remove());
+    };
+    const move = (e) => {
+      const el = e.target.closest?.('.panel, .card, .btn-primary');
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      if (el.classList.contains('card') && root.dataset.tilt === 'on' && root.dataset.motion !== 'off') {
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.setProperty('--rx', `${(-py * 7).toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${(px * 9).toFixed(2)}deg`);
+      }
+    };
+    const leave = (e) => {
+      const el = e.target.closest?.('.card');
+      if (el) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); }
+    };
+    document.addEventListener('pointerdown', ripple);
+    document.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerout', leave);
+    return () => {
+      document.removeEventListener('pointerdown', ripple);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerout', leave);
+    };
+  }, []);
 
   return (
     <UiCtx.Provider value={{ toast, fx }}>
@@ -70,7 +112,8 @@ export function UiProvider({ children }) {
       </div>
       {burst && (
         <div className="fx-layer" key={burst.key} aria-hidden="true">
-          <div className="fx-burst">
+          <div className="fx-pulse">
+            <i /><i /><i />
             <span>{burst.word}</span>
           </div>
         </div>
@@ -123,15 +166,15 @@ export function Avatar({ user, size = 44, ring = true }) {
   );
 }
 
-/* ---------- Generated comic cover (when no photo) ---------- */
+/* ---------- Generated nano cover (when no photo) ---------- */
 function hashStr(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return Math.abs(h);
 }
 const COVER_SWATCHES = [
-  ['#c8102e', '#f2b705'], ['#1f4fbf', '#ffe14d'], ['#2f9e44', '#5b2a86'], ['#6a2c91', '#c9a7ff'],
-  ['#ff7a1a', '#0f6e6e'], ['#d6246e', '#ffcb05'], ['#1d3a8a', '#d7263d'], ['#111111', '#f2b705'],
+  ['#ff4d5e', '#ffc14d'], ['#3fd8ff', '#8b7bff'], ['#ffcf5c', '#ff6a3d'], ['#9b87ff', '#ffb8e1'],
+  ['#b973ff', '#3fe0c0'], ['#3ee8a0', '#0a66ff'], ['#ff5fb8', '#ff8a3d'], ['#5b6b86', '#e9eef5'],
 ];
 export function Cover({ book, small }) {
   if (book.photos?.length) {
@@ -145,6 +188,7 @@ export function Cover({ book, small }) {
   return (
     <div className={`cover cover-gen ${small ? 'cover-sm' : ''}`} style={{ '--ca': a, '--cb': c }} aria-label={`Cover of ${book.title}`}>
       <span className="cover-spine" />
+      <span className="cover-hex" aria-hidden="true" />
       <span className="cover-title">{book.title}</span>
       <span className="cover-author">{book.author}</span>
     </div>
@@ -189,7 +233,7 @@ export function Field({ label, hint, error, children, id }) {
 export function Empty({ title, children, action }) {
   return (
     <div className="empty panel">
-      <div className="empty-burst">?!</div>
+      <div className="empty-orb" aria-hidden="true"><i /><i /></div>
       <h3>{title}</h3>
       {children && <p>{children}</p>}
       {action}
